@@ -1,66 +1,139 @@
-import Image from "next/image";
+"use client";
 
-export default function Home() {
+import React, { createContext, useContext, useState } from "react";
+import {
+  Container,
+  TextField,
+  Button,
+  Typography,
+  Box,
+  Card,
+  CardContent,
+  Fade,
+} from "@mui/material";
+import FavoriteIcon from "@mui/icons-material/Favorite";
+
+// ---------------- CONTEXT ----------------
+type BirthdayContextType = {
+  name: string;
+  setName: React.Dispatch<React.SetStateAction<string>>;
+  message: string;
+  setMessage: React.Dispatch<React.SetStateAction<string>>;
+  show: boolean;
+  setShow: React.Dispatch<React.SetStateAction<boolean>>;
+};
+
+const BirthdayContext = createContext<BirthdayContextType | undefined>(undefined);
+
+const useBirthday = () => {
+  const context = useContext(BirthdayContext);
+  if (!context) {
+    throw new Error("useBirthday must be used within BirthdayContext.Provider");
+  }
+  return context;
+};
+
+// ---------------- MAIN PAGE ----------------
+export default function Page() {
+  const [name, setName] = useState("");
+  const [message, setMessage] = useState("");
+  const [show, setShow] = useState(false);
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
+    <BirthdayContext.Provider
+      value={{ name, setName, message, setMessage, show, setShow }}
+    >
+      <Container maxWidth="sm" sx={{ mt: 8 }}>
+        <Typography variant="h4" align="center" gutterBottom>
+          🎉 Birthday Surprise 🎉
+        </Typography>
+
+        {!show ? <InputForm /> : <BirthdayCard />}
+      </Container>
+    </BirthdayContext.Provider>
+  );
+}
+
+// ---------------- INPUT FORM ----------------
+function InputForm() {
+  const { name, setName, message, setMessage, setShow } = useBirthday();
+
+  return (
+    <Card sx={{ p: 3, borderRadius: 4, boxShadow: 6 }}>
+      <CardContent>
+        <Typography variant="h6" gutterBottom>
+          Enter Details 💖
+        </Typography>
+
+        <TextField
+          fullWidth
+          label="Her Name"
+          variant="outlined"
+          value={name}
+          onChange={(e) => setName(e.target.value)}
+          sx={{ mb: 2 }}
         />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            Programming [Next.js] kiyyaa jalqaba. 
-            Github commit godheen jira.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
-    </div>
+
+        <TextField
+          fullWidth
+          label="Your Special Message"
+          multiline
+          rows={3}
+          value={message}
+          onChange={(e) => setMessage(e.target.value)}
+          sx={{ mb: 2 }}
+        />
+
+        <Button
+          fullWidth
+          variant="contained"
+          size="large"
+          onClick={() => setShow(true)}
+        >
+          Generate Surprise 🎁
+        </Button>
+      </CardContent>
+    </Card>
+  );
+}
+
+// ---------------- BIRTHDAY CARD ----------------
+function BirthdayCard() {
+  const { name, message } = useBirthday();
+
+  return (
+    <Fade in timeout={1000}>
+      <Card
+        sx={{
+          mt: 4,
+          p: 4,
+          borderRadius: 6,
+          textAlign: "center",
+          boxShadow: 10,
+          background: "linear-gradient(135deg, #ff9a9e, #fad0c4)",
+        }}
+      >
+        <CardContent>
+          <Typography variant="h3" gutterBottom>
+            🎂 Happy Birthday {name || "My Love"} 🎂
+          </Typography>
+
+          <Typography variant="h6" sx={{ mt: 2 }}>
+            {message ||
+              "You are the most beautiful part of my life. I am so lucky to have you. ❤️"}
+          </Typography>
+
+          <Box sx={{ mt: 4 }}>
+            <FavoriteIcon sx={{ fontSize: 50 }} />
+            <FavoriteIcon sx={{ fontSize: 70, mx: 1 }} />
+            <FavoriteIcon sx={{ fontSize: 50 }} />
+          </Box>
+
+          <Typography sx={{ mt: 3, fontStyle: "italic" }}>
+            With all my love 💕
+          </Typography>
+        </CardContent>
+      </Card>
+    </Fade>
   );
 }
